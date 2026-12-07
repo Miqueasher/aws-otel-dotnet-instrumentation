@@ -74,6 +74,23 @@ jobs:
         OTEL_DOTNET_CORE_VERSION: ${{ steps.get_versions.outputs.otel_dotnet_core_version }}
         OTEL_DOTNET_INSTRUMENTATION_VERSION: ${{ steps.get_versions.outputs.otel_dotnet_instrumentation_version }}
       run: python scripts/update_dependencies.py
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d #v5.0.0
+      with:
+        dotnet-version: |
+          8.0.x
+          9.0.x
+          10.0.x
+
+    # When the pins changed, put the matching attribution in the same bot commit, so its PR passes the
+    # dependency-attribution check. If regeneration fails, the bump still goes out and its PR's check flags the file.
+    - name: Regenerate dependency attribution
+      run: |
+        if ! git diff --quiet && ! scripts/generate_dependency_attribution.sh; then
+          echo "::warning::Couldn't regenerate attribution/DEPENDENCY_ATTRIBUTION and DEPENDENCY_ATTRIBUTION_WINDOWS." \
+            "The bump PR's dependency-attribution check will flag it."
+        fi
     
     - name: Check for changes and commit
       id: check_changes
