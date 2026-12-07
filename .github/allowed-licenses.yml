@@ -5,7 +5,6 @@ allow-licenses:
   - BSD-2-Clause-FreeBSD
   - BSD-2-Clause
   - BSD-3-Clause-Attribution
-  - BSD-3-Clause
   - BSD-Source-Code
   - bzip2-1.0.6
   - curl
