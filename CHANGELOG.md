@@ -11,6 +11,9 @@ For any change that affects end users of this package, please add an entry under
 If your change does not need a CHANGELOG entry, add the "skip changelog" label to your PR.
 
 ## Unreleased
+- feat: ship dependency attribution with the Docker images. The Linux and Windows images now ship
+  `attribution/DEPENDENCY_ATTRIBUTION` (every bundled third-party dependency; on Linux this includes what is
+  statically linked into `/bin/cp`), and `THIRD-PARTY-LICENSES` moves to `attribution/SOURCE_CODE_COMPLIANCE`.
 
 ## v1.16.0 - 2026-11-19
 - **(Breaking Change)** In AWS Lambda, the compact JSON console log exporter is no longer added to every function,
