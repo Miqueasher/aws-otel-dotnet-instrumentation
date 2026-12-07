@@ -498,10 +498,44 @@ jobs:
           pytest contract-tests/tests/test/amazon/cloudwatch_plugin_otel
 
 
+  dependency-attribution:
+    # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-dotnet-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
+    steps:
+      - name: Checkout Repo @ SHA - ${{ github.sha }}
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 #v5.0.0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d #v5.0.0
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Test attribution scripts
+        run: python3 -m unittest discover -s scripts/attribution/tests -t scripts/attribution
+
+      - name: Check committed attribution matches regeneration
+        run: |
+          scripts/generate_dependency_attribution.sh
+          status=0
+          for file in attribution/DEPENDENCY_ATTRIBUTION attribution/DEPENDENCY_ATTRIBUTION_WINDOWS; do
+            if ! git diff --quiet -- "$file"; then
+              echo "::error::committed file differs from regeneration: $file"
+              git diff --stat -- "$file"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Validate dependency licenses
+        run: scripts/validate_dependency_attribution.sh .github/allowed-licenses.yml
+
   all-pr-checks-pass:
     # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-dotnet-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
-    needs: [static-code-checks, build, cloudwatch-plugin-tests, build-arm, build-x64-musl, build-arm-musl, build-and-scan-images, contract-test, cloudwatch-plugin-otel-contract-tests]
+    needs: [static-code-checks, build, cloudwatch-plugin-tests, build-arm, build-x64-musl, build-arm-musl, build-and-scan-images, contract-test, cloudwatch-plugin-otel-contract-tests, dependency-attribution]
     if: always()
     steps:
       - name: Checkout to get workflow file
