@@ -64,11 +64,11 @@ RUN set -eux; \
       ln -s "linux-musl-${DOTNET_ARCH}" linux-musl-x64; \
     fi
 
-# Stage 3: Build the distribution image by copying the THIRD-PARTY-LICENSES, the custom built cp command from stage 1, and OpenTelemetryDistribution to their respective destinations
+# Stage 3: Build the distribution image by copying the attribution files, the custom built cp command from stage 1, and OpenTelemetryDistribution to their respective destinations
 FROM scratch
 
 # Required to copy attribute files to distributed docker images
-ADD THIRD-PARTY-LICENSES ./THIRD-PARTY-LICENSES
+ADD attribution/SOURCE_CODE_COMPLIANCE attribution/DEPENDENCY_ATTRIBUTION ./attribution/
 
 COPY --from=builder /usr/src/cp-utility/bin/cp-utility /bin/cp
 COPY --from=layout /autoinstrumentation /autoinstrumentation
